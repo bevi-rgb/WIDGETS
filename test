@@ -1,0 +1,473 @@
+<!-- =========================
+STUDY SCHEDULE WIDGET
+========================= -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&display=swap');
+
+:root{
+  --bg:#ac7b66;
+  --text:#ffffff;
+  --event:#814b3b;
+  --today:#edd0b7;
+  --popup:rgba(251,210,179,.5);
+  --overlay:rgba(20,11,0,.94);
+  --line:rgba(255,255,255,.08);
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:transparent;
+  font-family:'Comfortaa',sans-serif;
+}
+
+#calendar{
+  width:100%;
+  height:100%;
+  background:var(--bg);
+  padding:28px;
+  color:var(--text);
+  overflow:hidden;
+}
+
+.fc{
+  height:100%;
+  font-family:'Comfortaa',sans-serif !important;
+}
+
+.fc-toolbar{
+  display:flex !important;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:25px !important;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.fc-toolbar-title{
+  font-size:58px !important;
+  font-weight:500 !important;
+  color:#fff;
+}
+
+.fc-button{
+  background:transparent !important;
+  border:1px solid rgba(255,255,255,.25) !important;
+  color:#fff !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  padding:10px 14px !important;
+  font-family:'Comfortaa',sans-serif !important;
+  transition:.2s;
+}
+
+.fc-button:hover{
+  background:rgba(255,255,255,.08) !important;
+}
+
+.fc-toolbar-chunk{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.fc .fc-scrollgrid{
+  border:none !important;
+}
+
+.fc-theme-standard td,
+.fc-theme-standard th{
+  border-color:rgba(255,255,255,.08) !important;
+}
+
+.fc-col-header-cell{
+  padding:10px 0 !important;
+  border:none !important;
+}
+
+.fc-col-header-cell-cushion{
+  color:#fff !important;
+  text-decoration:none !important;
+  font-weight:500;
+}
+
+.fc-timegrid-slot-label-cushion{
+  color:#fff !important;
+}
+
+.fc-day-today{
+  background:transparent !important;
+}
+
+.fc-daygrid-day-number,
+.fc-col-header-cell-cushion{
+  color:#fff !important;
+}
+
+.fc .fc-highlight{
+  background:transparent;
+}
+
+.fc-event{
+  background:var(--event) !important;
+  border:none !important;
+  border-radius:10px !important;
+  padding:8px !important;
+  overflow:hidden !important;
+}
+
+.fc-event-title,
+.fc-event-time{
+  color:#fff !important;
+}
+
+.fc-event-title{
+  font-weight:600 !important;
+}
+
+.fc-event-time{
+  margin-top:4px;
+  font-size:12px;
+}
+
+.fc-timegrid-now-indicator-line{
+  border-color:transparent !important;
+}
+
+.fc-timegrid-now-indicator-arrow{
+  display:none !important;
+}
+
+.today-dot{
+  width:11px;
+  height:11px;
+  background:var(--today);
+  border-radius:50%;
+  display:inline-block;
+  margin-left:8px;
+  vertical-align:middle;
+}
+
+.search-wrap{
+  position:relative;
+  width:260px;
+}
+
+.search-input{
+  width:100%;
+  background:transparent;
+  border:1px solid rgba(255,255,255,.25);
+  color:#fff;
+  padding:12px 14px;
+  font-family:'Comfortaa',sans-serif;
+  outline:none;
+}
+
+.search-input::placeholder{
+  color:rgba(255,255,255,.7);
+}
+
+/* POPUP */
+
+.event-overlay{
+  position:fixed;
+  inset:0;
+  background:var(--overlay);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+
+.event-overlay.active{
+  display:flex;
+}
+
+.event-popup{
+  width:min(90vw,520px);
+  background:var(--popup);
+  backdrop-filter:blur(16px);
+  padding:40px;
+  position:relative;
+  color:#fff;
+  text-align:center;
+  animation:fadeIn .25s ease;
+}
+
+@keyframes fadeIn{
+  from{
+    opacity:0;
+    transform:translateY(10px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.popup-close{
+  position:absolute;
+  top:15px;
+  right:15px;
+  cursor:pointer;
+  border:none;
+  background:none;
+  color:#fff;
+  font-size:22px;
+}
+
+.popup-title{
+  font-size:28px;
+  margin-bottom:20px;
+}
+
+.popup-divider{
+  height:1px;
+  background:rgba(255,255,255,.2);
+  margin:20px 0;
+}
+
+.popup-date{
+  margin-bottom:18px;
+  line-height:1.7;
+}
+
+.popup-description{
+  line-height:1.8;
+}
+
+.popup-description a{
+  color:#ff7800;
+  text-decoration:underline;
+}
+
+.fc-day-today .fc-col-header-cell-cushion::after{
+  content:'';
+  width:10px;
+  height:10px;
+  background:var(--today);
+  border-radius:50%;
+  display:inline-block;
+  margin-left:7px;
+}
+
+@media(max-width:900px){
+
+  .fc-toolbar-title{
+    font-size:34px !important;
+  }
+
+  .fc-toolbar{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
+}
+</style>
+
+<div id="calendar"></div>
+
+<div class="event-overlay" id="overlay">
+  <div class="event-popup">
+
+    <button class="popup-close" id="closePopup">✕</button>
+
+    <div class="popup-title" id="popupTitle"></div>
+
+    <div class="popup-divider"></div>
+
+    <div class="popup-date" id="popupDate"></div>
+
+    <div class="popup-description" id="popupDescription"></div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+
+<script>
+
+const calendarEl = document.getElementById('calendar');
+
+const overlay = document.getElementById('overlay');
+
+const popupTitle = document.getElementById('popupTitle');
+const popupDate = document.getElementById('popupDate');
+const popupDescription = document.getElementById('popupDescription');
+
+const closePopup = document.getElementById('closePopup');
+
+const calendar = new FullCalendar.Calendar(calendarEl, {
+
+  locale:'pt-br',
+
+  initialView:'timeGridWeek',
+
+  firstDay:1,
+
+  hiddenDays:[0],
+
+  allDaySlot:false,
+
+  expandRows:true,
+
+  height:'auto',
+
+  slotMinTime:'08:00:00',
+
+  slotMaxTime:'23:00:00',
+
+  headerToolbar:{
+    left:'prev,next today',
+    center:'title',
+    right:''
+  },
+
+  buttonText:{
+    today:'Hoje'
+  },
+
+  titleFormat:{
+    year:'numeric',
+    month:'long'
+  },
+
+  editable:false,
+
+  navLinks:true,
+
+  dayMaxEvents:true,
+
+  nowIndicator:false,
+
+  eventTimeFormat:{
+    hour:'2-digit',
+    minute:'2-digit',
+    hour12:false
+  },
+
+  googleCalendarApiKey:'YOUR_GOOGLE_API_KEY',
+
+  eventSources:[
+    {
+      googleCalendarId:'YOUR_GOOGLE_CALENDAR_ID'
+    }
+  ],
+
+  eventDidMount(info){
+
+    const start = info.event.start;
+
+    const today = new Date();
+
+    if(
+      start.getDate() === today.getDate() &&
+      start.getMonth() === today.getMonth() &&
+      start.getFullYear() === today.getFullYear()
+    ){
+
+      const header = document.querySelectorAll('.fc-col-header-cell');
+
+      header.forEach(h=>{
+        if(h.dataset.date === info.event.startStr.split('T')[0]){
+
+          if(!h.querySelector('.today-dot')){
+
+            const dot = document.createElement('span');
+            dot.className='today-dot';
+
+            h.querySelector('.fc-col-header-cell-cushion').append(dot);
+
+          }
+
+        }
+      });
+
+    }
+
+  },
+
+  eventClick(info){
+
+    info.jsEvent.preventDefault();
+
+    overlay.classList.add('active');
+
+    popupTitle.innerHTML = info.event.title;
+
+    const start = info.event.start;
+
+    const end = info.event.end;
+
+    const weekday = start.toLocaleDateString('pt-BR',{
+      weekday:'long'
+    });
+
+    const fullDate = start.toLocaleDateString('pt-BR',{
+      day:'numeric',
+      month:'long'
+    });
+
+    const startTime = start.toLocaleTimeString('pt-BR',{
+      hour:'2-digit',
+      minute:'2-digit'
+    });
+
+    const endTime = end.toLocaleTimeString('pt-BR',{
+      hour:'2-digit',
+      minute:'2-digit'
+    });
+
+    popupDate.innerHTML = `
+      ${weekday}<br>
+      ${fullDate}<br>
+      ${startTime} - ${endTime}
+    `;
+
+    popupDescription.innerHTML =
+      info.event.extendedProps.description || '';
+
+  },
+
+  datesSet(){
+
+    const slots = document.querySelectorAll('.fc-timegrid-slot');
+
+    slots.forEach(slot=>{
+
+      const label = slot.getAttribute('data-time');
+
+      if(!label) return;
+
+    });
+
+  }
+
+});
+
+calendar.render();
+
+closePopup.onclick = ()=>{
+
+  overlay.classList.remove('active');
+
+};
+
+overlay.onclick = (e)=>{
+
+  if(e.target === overlay){
+
+    overlay.classList.remove('active');
+
+  }
+
+};
+
+</script>
